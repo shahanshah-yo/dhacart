@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product - DhaCart</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .product-detail { display: flex; flex-direction: column; gap: var(--space-lg); margin: var(--space-xl) 0; }
+    @media (min-width: 768px) { .product-detail { flex-direction: row; gap: var(--space-xl); } .product-detail-image { flex: 1; max-width: 500px; } .product-detail-info { flex: 1; } }
+    .product-detail-image { width: 100%; max-width: 500px; }
+    .product-detail-image img { width: 100%; aspect-ratio: 1 / 1.2; object-fit: cover; border-radius: var(--radius-lg); }
+    .product-detail-title { font-size: 2rem; font-weight: 600; margin-bottom: var(--space-sm); }
+    .product-detail-price { font-size: 1.8rem; color: var(--primary-accent); font-weight: 600; margin-bottom: var(--space-md); }
+    .product-detail-description { margin-bottom: var(--space-lg); line-height: 1.8; }
+    .quantity-selector { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
+    .quantity-btn { width: 40px; height: 40px; border: 1px solid var(--border-light); background: var(--card-bg); border-radius: var(--radius-md); font-size: 1.2rem; cursor: pointer; }
+    .quantity-value { font-size: 1.2rem; font-weight: 500; min-width: 30px; text-align: center; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); text-decoration: none; margin-bottom: var(--space-md); transition: color 0.2s; }
+    .back-link:hover { color: var(--primary-accent); }
+    .cod-section { margin-top: var(--space-lg); padding: var(--space-lg); background: var(--card-bg); border: 1px solid var(--border-light); border-radius: var(--radius-lg); }
+    .cod-title { font-size: 1.3rem; margin-bottom: var(--space-md); color: var(--primary-accent); }
+    .cod-form { display: flex; flex-direction: column; gap: var(--space-md); }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-weight: 500; font-size: 0.95rem; }
+    .form-group input, .form-group textarea { padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 1rem; background: var(--input-bg); color: var(--text-primary); font-family: inherit; }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-accent); }
+    .order-summary { padding: var(--space-md); background: var(--hero-bg); border-radius: var(--radius-md); font-size: 1.1rem; }
+    .confirm-order-btn { background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); color: white; border: none; padding: 12px 24px; border-radius: var(--radius-md); font-size: 1rem; font-weight: 500; cursor: pointer; transition: filter 0.2s; width: 100%; margin-top: 10px; }
+    .confirm-order-btn:hover { filter: brightness(1.1); }
+    .form-status { text-align: center; font-weight: 500; margin-top: 10px; padding: 10px; border-radius: var(--radius-md); }
+    .form-status.success { background: #d4edda; color: #155724; }
+    .form-status.error { background: #f8d7da; color: #721c24; }
+    .product-not-found { text-align: center; padding: 50px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="index.html" class="logo-placeholder">DhaCart</a>
+      <div class="header-actions">
+        <button class="search-icon" id="searchIcon" aria-label="Open search"></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Switch between dark and light mode">
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-container">
+      <input type="text" placeholder="Search here..." aria-label="Search">
+      <button class="close-search" id="closeSearch">✕</button>
+    </div>
+  </div>
+  <main class="container" id="mainContent">
+    <!-- Content loaded dynamically -->
+  </main>
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Sustainability</a></li></ul></div>
+        <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help center</a></li><li><a href="#">Returns</a></li><li><a href="#">Shipping</a></li></ul></div>
+        <div class="footer-col"><h4>Connect</h4><ul><li><a href="#">Instagram</a></li><li><a href="#">Twitter</a></li><li><a href="#">Contact</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><p>© 2025 — DhaCart</p></div>
+    </div>
+  </footer>
+  <script src="js/products.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/halim.js"></script>
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzPLdqOTZaJ0IkVnS2H_GGf2lKUcvEAuHVLu8rDYMnEij3wO3hpLDa5eYu911s3-r_w/exec';
+    let unitPrice, quantity = 1;
+
+    function getProductId() {
+      const params = new URLSearchParams(window.location.search);
+      return parseInt(params.get('id')) || 1;
+    }
+
+    function loadProduct() {
+      const productId = getProductId();
+      const product = products.find(p => p.id === productId);
+      const main = document.getElementById('mainContent');
+
+      if (!product) {
+        main.innerHTML = '<div class="product-not-found"><h2>Product not found</h2><p><a href="index.html">Back to Home</a></p></div>';
+        return;
+      }
+
+      unitPrice = product.price;
+      document.title = product.name + ' - DhaCart';
+
+      main.innerHTML = `
+        <a href="index.html" class="back-link">← Back to Products</a>
+        <div class="product-detail">
+          <div class="product-detail-image">
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+          <div class="product-detail-info">
+            <h1 class="product-detail-title">${product.name}</h1>
+            <div class="product-detail-price">${product.priceDisplay}</div>
+            <p class="product-detail-description">${product.description}</p>
+            <div class="quantity-selector">
+              <span>Quantity:</span>
+              <button class="quantity-btn" onclick="decreaseQty()">-</button>
+              <span class="quantity-value" id="qtyValue">1</span>
+              <button class="quantity-btn" onclick="increaseQty()">+</button>
+            </div>
+            <div class="cod-section">
+              <h3 class="cod-title">🧾 Order Cash on Delivery</h3>
+              <form class="cod-form" id="my-form">
+                <input type="hidden" name="productName" value="${product.name}">
+                <input type="hidden" name="productPrice" value="${product.price}">
+                <input type="hidden" name="quantity" id="formQty" value="1">
+                <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+                <div class="form-group">
+                  <label for="name">Customer Name</label>
+                  <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                  <label for="phone">Phone Number</label>
+                  <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                  <label for="address">Delivery Address</label>
+                  <textarea id="address" name="address" placeholder="Enter your delivery address" rows="3" required></textarea>
+                </div>
+                <div class="order-summary"><p>Total: <strong id="totalPrice">${product.priceDisplay}</strong></p></div>
+                <button type="submit" class="confirm-order-btn">Confirm Order</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('my-form').addEventListener('submit', handleSubmit);
+    }
+
+    function increaseQty() {
+      quantity++;
+      document.getElementById('qtyValue').textContent = quantity;
+      document.getElementById('formQty').value = quantity;
+      updateTotal();
+    }
+
+    function decreaseQty() {
+      if (quantity > 1) {
+        quantity--;
+        document.getElementById('qtyValue').textContent = quantity;
+        document.getElementById('formQty').value = quantity;
+        updateTotal();
+      }
+    }
+
+    function updateTotal() {
+      const total = unitPrice * quantity;
+      document.getElementById('totalPrice').textContent = total + '/- tk';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      
+      // Check honeypot
+      const honeypotValue = document.querySelector('[name="' + halim + '"]');
+      if (honeypotValue && honeypotValue.value) {
+        alert("Something went wrong. Please try again.");
+        return;
+      }
+      
+      const form = document.getElementById('my-form');
+      const btn = form.querySelector('.confirm-order-btn');
+      
+      btn.innerText = "Submitting...";
+      btn.disabled = true;
+      
+      fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+        .then(response => {
+          btn.innerText = "Success! Order confirmed. We will contact you soon.";
+          form.reset();
+          quantity = 1;
+          document.getElementById('qtyValue').textContent = 1;
+          document.getElementById('formQty').value = 1;
+          updateTotal();
+        })
+        .catch(error => {
+          btn.innerText = "Error! Try again";
+          btn.disabled = false;
+          setTimeout(() => {
+            btn.innerText = "Confirm Order";
+          }, 3000);
+        });
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

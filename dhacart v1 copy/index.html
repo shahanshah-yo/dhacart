@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DhaCart Bangladesh</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="logo-placeholder">DhaCart</div>
+      <div class="header-actions">
+        <button class="search-icon" id="searchIcon" aria-label="Open search"></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Switch between dark and light mode">
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-container">
+      <input type="text" placeholder="Search here..." aria-label="Search">
+      <button class="close-search" id="closeSearch">✕</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="product-section">
+      <h2 class="section-title">Featured items</h2>
+      <div class="product-grid" id="productGrid">
+        <!-- Products loaded dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Sustainability</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help center</a></li>
+            <li><a href="#">Returns</a></li>
+            <li><a href="#">Shipping</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">Twitter</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 — DhaCart</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map(product => `
+        <a href="product.html?id=${product.id}" class="product-link">
+          <article class="product-card">
+            <div class="card-image" style="background-image: url('${product.image}'); background-size: cover; background-position: center;"></div>
+            <div class="card-title">${product.name}</div>
+            <div class="card-price">${product.priceDisplay}</div>
+            <button class="card-button">Add to cart</button>
+          </article>
+        </a>
+      `).join('');
+    }
+    renderProducts();
+  </script>
+</body>
+</html>
